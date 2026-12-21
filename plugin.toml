@@ -1,0 +1,12 @@
+id = "piper-voice"
+name = "Piper Voice"
+version = "1.0.0"
+contract = "1.20"
+description = "Local text-to-speech for OpenCode Desktop with Piper: auto-read, read-aloud buttons, voice catalogue, speech parameters and i18n."
+capabilities = ["process"]
+
+[[stores]]
+name = "auto"
+
+[[stores]]
+name = "speech"
