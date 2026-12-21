@@ -1275,7 +1275,121 @@ module.exports = plugin.defineWindow((ctx) => {
     })
   } catch {}
 
-  // Stimmenliste und Katalog im Hintergrund laden
+  // ---- Abhängigkeiten (Piper + Stimme) automatisch installieren ----
+  let setupRunning = false
+  function checkDepsReady() {
+    return new Promise((resolve) => {
+      let handle = null
+      try {
+        const sp = speechSettings()
+        const q = (s) => String(s).replace(/'/g, "''")
+        const cmd =
+          "if ((Test-Path -LiteralPath '" +
+          q(piper) +
+          "') -and (Test-Path -LiteralPath '" +
+          q(sp.modelPath) +
+          "')) { exit 0 } else { exit 1 }"
+        handle = Process.Spawn({
+          program: "powershell.exe",
+          args: ["-NoProfile", "-NonInteractive", "-Command", cmd],
+          timeout: 15,
+        })
+      } catch {
+        resolve(false)
+        return
+      }
+      let done = false
+      handle.Exited.Connect((e) => {
+        if (done) return
+        done = true
+        resolve(!!e && e.code === 0)
+      })
+    })
+  }
+
+  function runSetupProcess(modelPath) {
+    return new Promise((resolve) => {
+      let handle = null
+      const setupScript = dirOf(script) + "\\setup.ps1"
+      try {
+        handle = Process.Spawn({
+          program: "powershell.exe",
+          args: [
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            setupScript,
+            "-Piper",
+            piper,
+            "-Model",
+            modelPath,
+          ],
+          timeout: 900,
+        })
+      } catch (err) {
+        resolve({ code: -1, err: String((err && err.message) || err) })
+        return
+      }
+      const errParts = []
+      let done = false
+      const finish = (r) => {
+        if (done) return
+        done = true
+        resolve(r)
+      }
+      handle.Output.Connect((stream, chunk) => {
+        try {
+          if (stream === "stderr" && errParts.length < 100) errParts.push(chunk)
+        } catch {}
+      })
+      handle.Exited.Connect((e) => {
+        finish({
+          code: e && typeof e.code === "number" ? e.code : -1,
+          err: errParts.join("").trim() || (e && e.error) || "",
+        })
+      })
+    })
+  }
+
+  async function setupNow() {
+    if (setupRunning) return
+    setupRunning = true
+    try {
+      Toast.Info(voiceName, t("toast.setupStart"))
+      const r = await runSetupProcess(speechSettings().modelPath)
+      if (r.code === 0) {
+        Toast.Success(voiceName, t("toast.setupDone"))
+        await refreshInstalled()
+      } else {
+        Toast.Error(t("app.errorTitle", { name: voiceName }), r.err || t("toast.installFailed"))
+      }
+    } finally {
+      setupRunning = false
+    }
+  }
+
+  async function autoSetupCheck() {
+    if (options.autoSetup === false) return
+    try {
+      const ready = await checkDepsReady()
+      if (!ready) await setupNow()
+    } catch {}
+  }
+
+  ctx.AddCommand({
+    id: "setup",
+    title: t("cmd.setup"),
+    group: "Voice",
+    slash: { name: "voice-setup" },
+    run: () => {
+      void setupNow()
+    },
+  })
+
+  // Stimmenliste und Katalog im Hintergrund laden, fehlende Abhängigkeiten einrichten
   void refreshInstalled()
   void loadCatalog(false)
+  void autoSetupCheck()
 })
