@@ -35,7 +35,7 @@ module.exports = plugin.defineWindow((ctx) => {
   }
   const piper = options.piper || (HOME ? HOME + "\\.local\\bin\\piper\\piper.exe" : "piper.exe")
   const model = options.model || (HOME ? HOME + "\\.local\\share\\piper-voices\\de_DE-thorsten-medium.onnx" : "de_DE-thorsten-medium.onnx")
-  const script = options.script || (HOME ? HOME + "\\.config\\opencode\\plugins\\opencode-piper-tts\\say.ps1" : "say.ps1")
+  const script = options.script || (HOME ? HOME + "\\.config\\opencode\\piper-tts\\say.ps1" : "say.ps1")
   const speed = typeof options.speed === "number" ? options.speed : 1.0
   const maxChunk = typeof options.maxChunkChars === "number" ? options.maxChunkChars : 320
   const autoStore = Store.Value("auto", options.auto !== false)

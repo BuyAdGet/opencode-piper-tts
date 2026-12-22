@@ -1,5 +1,5 @@
 param(
-  [string]$InstallDir = "$env:USERPROFILE\.config\opencode\plugins\opencode-piper-tts",
+  [string]$InstallDir = "$env:USERPROFILE\.config\opencode\piper-tts",
   [string]$VoiceId = 'de_DE-thorsten-medium',
   [string]$Piper = "$env:USERPROFILE\.local\bin\piper\piper.exe",
   [string]$Model = "",

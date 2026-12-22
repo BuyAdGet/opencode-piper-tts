@@ -63,7 +63,7 @@ irm https://raw.githubusercontent.com/BuyAdGet/opencode-piper-tts/main/install.p
 `install.ps1` does:
 
 1. downloads the plugin (if not run from a clone) to
-   `%USERPROFILE%\.config\opencode\plugins\opencode-piper-tts\`,
+   `%USERPROFILE%\.config\opencode\piper-tts\`,
 2. installs Piper from the official release
    [`rhasspy/piper` 2023.11.14-2](https://github.com/rhasspy/piper/releases/tag/2023.11.14-2)
    (`piper_windows_amd64.zip`) into `%USERPROFILE%\.local\bin\piper\`,
@@ -77,20 +77,27 @@ Then in OpenCode: **Settings → Extensions → Plugins → piper-voice → Relo
 the `process` capability dialog. Trust is bound to the file SHA-256; after file changes,
 reload and confirm again.
 
+> **Why `~/.config/opencode/piper-tts` and not `~/.config/opencode/plugins/`?**
+> Since OpenCode Desktop 2.6.6 the directory `~/.config/opencode/plugins/` is
+> auto-discovered: every plugin folder in it is loaded *without options*. A config entry
+> pointing to the same folder then creates a second, option-less instance whose default
+> paths do not match — leading to errors like missing `say.ps1`. Keep the folder outside
+> `plugins/` (as the installer does) and register it via `opencode.json` with options.
+
 ### Manual install
 
-Copy/clone this folder to `%USERPROFILE%\.config\opencode\plugins\opencode-piper-tts\` and
+Copy/clone this folder to `%USERPROFILE%\.config\opencode\piper-tts\` and
 register it in `%USERPROFILE%\.config\opencode\opencode.json`:
 
 ```jsonc
 {
   "plugins": [
     {
-      "package": "C:\\Users\\<you>\\.config\\opencode\\plugins\\opencode-piper-tts",
+      "package": "C:\\Users\\<you>\\.config\\opencode\\piper-tts",
       "options": {
         "piper": "C:\\Users\\<you>\\.local\\bin\\piper\\piper.exe",
         "model": "C:\\Users\\<you>\\.local\\share\\piper-voices\\de_DE-thorsten-medium.onnx",
-        "script": "C:\\Users\\<you>\\.config\\opencode\\plugins\\opencode-piper-tts\\say.ps1",
+        "script": "C:\\Users\\<you>\\.config\\opencode\\piper-tts\\say.ps1",
         "speed": 1.0,
         "maxChunkChars": 320,
         "auto": true
@@ -110,7 +117,7 @@ manually. On toasts/config changes the plugin reloads its voice list automatical
 |---|---|---|
 | `piper` | derived: `%USERPROFILE%\.local\bin\piper\piper.exe` | Piper executable |
 | `model` | derived: `%USERPROFILE%\.local\share\piper-voices\de_DE-thorsten-medium.onnx` | Default voice model |
-| `script` | derived: `%USERPROFILE%\.config\opencode\plugins\opencode-piper-tts\say.ps1` | Synthesize/playback script |
+| `script` | derived: `%USERPROFILE%\.config\opencode\piper-tts\say.ps1` | Synthesize/playback script |
 | `voicesDir` | folder of `model` | Voice folder scanned by the settings page |
 | `name` | derived from model filename (`de_DE-thorsten-medium` → "Thorsten") | Display name |
 | `speed` | `1.0` | Default `length_scale` |
